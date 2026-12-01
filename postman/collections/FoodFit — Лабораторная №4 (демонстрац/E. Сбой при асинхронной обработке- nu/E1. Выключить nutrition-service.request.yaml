@@ -1,0 +1,21 @@
+$kind: http-request
+description: 'Административный маршрут API Gateway (доступен только администратору): переключает режим имитации сбоя. В логах сервиса: CHAOS: режим ... "down".'
+url: http://{{gateway}}/admin/services/nutrition/chaos
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "mode": "down"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: mock-jwt-admin
+scripts:
+  - type: afterResponse
+    code: pm.test('режим = down', () => pm.expect(pm.response.json().chaos.mode).to.eql('down'));
+    language: text/javascript
+order: 1000

@@ -1,0 +1,15 @@
+$kind: http-request
+name: A6. Персональные рекомендации (сформированы по событию)
+url: http://{{gateway}}/api/v1/recommendations
+method: GET
+scripts:
+  - type: beforeRequest
+    code: "const end = Date.now() + 1000; while (Date.now() < end) {}  // 1 с: событие идёт через брокер асинхронно"
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test('статус 200', () => pm.response.to.have.status(200));
+      pm.test('есть рекомендация', () => pm.expect(pm.response.json().total).to.be.at.least(1));
+      pm.collectionVariables.set('recommendationId', pm.response.json().items[0].recommendationId);
+    language: text/javascript
+order: 6000

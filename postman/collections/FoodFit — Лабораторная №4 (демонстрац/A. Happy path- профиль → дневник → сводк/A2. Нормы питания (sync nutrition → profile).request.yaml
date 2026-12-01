@@ -1,0 +1,11 @@
+$kind: http-request
+description: "Логи nutrition-service: SYNC → вызываю profile-service; логи profile-service: запрос на /internal/v1/profiles/{userId}."
+url: http://{{gateway}}/api/v1/nutrition/norms
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('статус 200', () => pm.response.to.have.status(200));
+      pm.test('есть суточная норма', () => pm.expect(pm.response.json().dailyCalories).to.be.a('number'));
+    language: text/javascript
+order: 2000

@@ -1,0 +1,13 @@
+$kind: http-request
+url: http://{{gateway}}/api/v1/products?query=овсян
+method: GET
+queryParams:
+  query: овсян
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('статус 200', () => pm.response.to.have.status(200));
+      const p = pm.response.json().items[0]; pm.collectionVariables.set('productId', p.productId);
+      pm.test('найден продукт', () => pm.expect(p.name).to.include('Овсян'));
+    language: text/javascript
+order: 3000

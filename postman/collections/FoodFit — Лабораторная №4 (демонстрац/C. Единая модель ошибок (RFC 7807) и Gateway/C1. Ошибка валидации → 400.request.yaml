@@ -1,0 +1,26 @@
+$kind: http-request
+url: http://{{gateway}}/api/v1/diary/entries
+method: POST
+headers:
+  Idempotency-Key: "{{$guid}}"
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "productId": "{{productId}}",
+      "mealType": "brunch",
+      "quantity": -5,
+      "unit": "g",
+      "date": "{{date}}"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('статус 400', () => pm.response.to.have.status(400));
+      const p = pm.response.json();
+      pm.test('Content-Type: application/problem+json', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json'));
+      pm.test('поля RFC 7807 + code/message', () => { pm.expect(p).to.include.keys('type','title','status','detail','instance','code','message'); });
+      pm.test('перечислены ошибочные поля', () => pm.expect(p.details.errors.length).to.eql(2));
+    language: text/javascript
+order: 1000

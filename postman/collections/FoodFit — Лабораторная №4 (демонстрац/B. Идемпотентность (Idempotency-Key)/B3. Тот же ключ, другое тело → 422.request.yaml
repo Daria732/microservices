@@ -1,0 +1,23 @@
+$kind: http-request
+url: http://{{gateway}}/api/v1/diary/entries
+method: POST
+headers:
+  Idempotency-Key: "{{replayKey}}"
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "productId": "{{productId}}",
+      "mealType": "breakfast",
+      "quantity": 999,
+      "unit": "g",
+      "date": "{{date}}"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('статус 422', () => pm.response.to.have.status(422));
+      pm.test('код ошибки', () => pm.expect(pm.response.json().code).to.eql('IDEMPOTENCY_KEY_REUSED'));
+    language: text/javascript
+order: 3000

@@ -1,0 +1,18 @@
+$kind: http-request
+name: A5. Дневная сводка питания (обновлена событием)
+url: http://{{gateway}}/api/v1/nutrition/daily-summary?date={{date}}
+method: GET
+queryParams:
+  date: "{{date}}"
+scripts:
+  - type: beforeRequest
+    code: "const end = Date.now() + 1000; while (Date.now() < end) {}  // 1 с: событие идёт через брокер асинхронно"
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test('статус 200', () => pm.response.to.have.status(200));
+      const s = pm.response.json();
+      pm.test('сводка учла запись', () => pm.expect(s.consumedCalories).to.be.at.least(370));
+      pm.test('остаток считается от нормы', () => pm.expect(s.remainingCalories).to.eql(s.dailyCaloriesGoal - s.consumedCalories));
+    language: text/javascript
+order: 5000

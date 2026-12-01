@@ -1,0 +1,26 @@
+$kind: http-request
+name: B2. Повтор с тем же ключом → тот же ответ, дубликата нет
+description: "В логе diary-service: IDEMPOTENCY: повторный запрос с тем же ключом — операция не выполняется."
+url: http://{{gateway}}/api/v1/diary/entries
+method: POST
+headers:
+  Idempotency-Key: "{{replayKey}}"
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "productId": "{{productId}}",
+      "mealType": "breakfast",
+      "quantity": 100,
+      "unit": "g",
+      "date": "{{date}}"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('статус 201', () => pm.response.to.have.status(201));
+      pm.test('тот же entryId', () => pm.expect(pm.response.json().entryId).to.eql(pm.collectionVariables.get('replayEntryId')));
+      pm.test('заголовок Idempotent-Replayed', () => pm.expect(pm.response.headers.get('Idempotent-Replayed')).to.eql('true'));
+    language: text/javascript
+order: 2000

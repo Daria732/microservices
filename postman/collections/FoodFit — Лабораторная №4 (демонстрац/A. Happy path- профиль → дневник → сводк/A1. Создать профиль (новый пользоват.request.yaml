@@ -1,0 +1,32 @@
+$kind: http-request
+name: A1. Создать профиль (новый пользователь)
+description: "Генерирует нового userId для прогона. Логи: api-gateway (токен проверен, маршрут → profile-service) и profile-service (запрос получен, профиль создан)."
+url: http://{{gateway}}/api/v1/profiles
+method: POST
+headers:
+  Idempotency-Key: "{{$guid}}"
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "userId": "{{userId}}",
+      "age": 21,
+      "gender": "female",
+      "height": 173,
+      "weight": 60,
+      "activityLevel": "low",
+      "goal": "weight_loss"
+    }
+scripts:
+  - type: beforeRequest
+    code: |-
+      const id = 'demo-' + Date.now().toString(36);
+      pm.collectionVariables.set('userId', id);
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test('статус 201', () => pm.response.to.have.status(201));
+      pm.test('профиль создан', () => pm.expect(pm.response.json().goal).to.eql('weight_loss'));
+    language: text/javascript
+order: 1000

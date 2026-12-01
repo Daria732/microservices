@@ -1,0 +1,46 @@
+$kind: collection
+name: FoodFit — Лабораторная №4 (демонстрация)
+description: |-
+  Перед запуском: `npm start` (или `docker compose up --build`). Запросы выполнять по порядку по папкам. Логи сервисов смотреть в терминале параллельно.
+
+  Все запросы, включая административные операции для демонстрации отказов и просмотра DLQ/компенсаций, выполняются через API Gateway. Для административных запросов используется отдельный токен `{{bearer_token_1e3q}}`; обычные пользовательские запросы используют `mock-jwt-{{userId}}`. Прямые порты сервисов и брокера с хоста не публикуются в Docker Compose.
+variables:
+  - key: gateway
+    value: http://localhost:8080
+    disabled: false
+    secret: false
+  - key: userId
+    value: demo-user-1
+    disabled: false
+    secret: false
+  - key: productId
+    value: product-123
+    disabled: false
+    secret: false
+  - key: entryId
+    value: ""
+    disabled: false
+    secret: false
+  - key: recommendationId
+    value: ""
+    disabled: false
+    secret: false
+  - key: auth_secret_1axv
+    secret: true
+    disabled: false
+  - key: bearer_token_1e3q
+    secret: true
+    disabled: false
+  - key: date
+    value: ""
+    disabled: false
+scripts:
+  - type: http:beforeRequest
+    code: pm.collectionVariables.set('date', new Date().toISOString().slice(0, 10));
+    language: text/javascript
+auth:
+  - id: b2f4c5c2-3f33-457d-b0c0-18f91b720f18
+    type: bearer
+    name: bearer auth
+    credentials:
+      token: "{{auth_secret_1axv}}"

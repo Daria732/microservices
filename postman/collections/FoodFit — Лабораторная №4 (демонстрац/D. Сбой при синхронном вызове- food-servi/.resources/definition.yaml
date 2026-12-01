@@ -1,0 +1,3 @@
+$kind: collection
+name: "D. Сбой при синхронном вызове: food-service недоступен"
+order: 5000

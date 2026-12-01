@@ -1,0 +1,4 @@
+$kind: collection
+name: "E. Сбой при асинхронной обработке: nutrition-service недоступен → повторная доставка"
+description: Соответствует диаграмме sequence-failure.md.
+order: 6000

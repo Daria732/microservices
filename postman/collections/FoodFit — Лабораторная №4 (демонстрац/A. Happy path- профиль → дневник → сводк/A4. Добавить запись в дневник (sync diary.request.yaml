@@ -1,0 +1,26 @@
+$kind: http-request
+name: A4. Добавить запись в дневник (sync diary → food, async MealEntryCreated)
+description: "Логи diary-service: SYNC → food-service, OUTBOX: событие MealEntryCreated. Затем: брокер DELIVER → nutrition-service; nutrition-service: EVENT ← MealEntryCreated, SYNC → profile-service, OUTBOX DailyNutritionSummaryUpdated; recommendation-service: EVENT ← DailyNutritionSummaryUpdated. Во всех строках один и тот же req=..."
+url: http://{{gateway}}/api/v1/diary/entries
+method: POST
+headers:
+  Idempotency-Key: "{{$guid}}"
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "productId": "{{productId}}",
+      "mealType": "breakfast",
+      "quantity": 100,
+      "unit": "g",
+      "date": "{{date}}"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('статус 201', () => pm.response.to.have.status(201));
+      const j = pm.response.json(); pm.collectionVariables.set('entryId', j.entryId);
+      pm.test('КБЖУ рассчитано по данным food-service', () => pm.expect(j.calories).to.eql(370));
+    language: text/javascript
+order: 4000

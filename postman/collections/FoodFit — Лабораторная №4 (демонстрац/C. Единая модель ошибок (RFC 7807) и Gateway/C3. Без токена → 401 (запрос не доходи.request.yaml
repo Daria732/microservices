@@ -1,0 +1,11 @@
+$kind: http-request
+name: C3. Без токена → 401 (запрос не доходит до сервисов)
+url: http://{{gateway}}/api/v1/diary/entries
+method: GET
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: pm.test('статус 401', () => pm.response.to.have.status(401));
+    language: text/javascript
+order: 3000

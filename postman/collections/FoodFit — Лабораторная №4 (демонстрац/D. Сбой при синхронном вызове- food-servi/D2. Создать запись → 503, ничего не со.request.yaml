@@ -1,0 +1,25 @@
+$kind: http-request
+name: D2. Создать запись → 503, ничего не сохранено
+description: "Логи diary-service: SYNC ✗ food-service недоступен / ответ 503; запись и событие НЕ создаются (компенсировать нечего)."
+url: http://{{gateway}}/api/v1/diary/entries
+method: POST
+headers:
+  Idempotency-Key: "{{$guid}}"
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "productId": "{{productId}}",
+      "mealType": "breakfast",
+      "quantity": 100,
+      "unit": "g",
+      "date": "{{date}}"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('статус 503', () => pm.response.to.have.status(503));
+      pm.test('код', () => pm.expect(pm.response.json().code).to.eql('SERVICE_UNAVAILABLE'));
+    language: text/javascript
+order: 2000

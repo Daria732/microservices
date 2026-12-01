@@ -1,0 +1,16 @@
+$kind: http-request
+name: "E3. Брокер: идёт повторная доставка"
+url: http://{{gateway}}/admin/broker/queues
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: mock-jwt-admin
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('статус 200', () => pm.response.to.have.status(200));
+      const q = pm.response.json().items.find(i => i.queue === 'nutrition-service');
+      pm.test('есть повторы', () => pm.expect(q.retried).to.be.at.least(1));
+    language: text/javascript
+order: 3000

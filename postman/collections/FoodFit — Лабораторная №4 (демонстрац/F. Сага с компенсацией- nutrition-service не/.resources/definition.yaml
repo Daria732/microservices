@@ -1,0 +1,4 @@
+$kind: collection
+name: "F. Сага с компенсацией: nutrition-service не восстановился"
+description: Сквозной сценарий на 3 сервиса (diary → nutrition → diary) + брокер; сбой и компенсирующее действие.
+order: 7000

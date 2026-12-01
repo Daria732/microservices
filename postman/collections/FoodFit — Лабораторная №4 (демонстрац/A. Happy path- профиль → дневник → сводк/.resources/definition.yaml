@@ -1,0 +1,4 @@
+$kind: collection
+name: "A. Happy path: профиль → дневник → сводка → рекомендации"
+description: Успешный сквозной сценарий через API Gateway. Запускать по порядку.
+order: 2000

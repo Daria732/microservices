@@ -1,0 +1,17 @@
+$kind: http-request
+name: E5. Сводка синхронизировалась после повтора (ждёт 5 с)
+description: "Логи брокера: DELIVER (попытка N) → ACK ✓. Данные согласованы (eventual consistency) — как на sequence-failure."
+url: http://{{gateway}}/api/v1/nutrition/daily-summary?date={{date}}
+method: GET
+queryParams:
+  date: "{{date}}"
+scripts:
+  - type: beforeRequest
+    code: "const end = Date.now() + 5000; while (Date.now() < end) {}  // пауза 5 с: ждём повторные доставки брокера"
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test('статус 200', () => pm.response.to.have.status(200));
+      pm.test('запись учтена', () => pm.expect(pm.response.json().consumedCalories).to.be.at.least(740));
+    language: text/javascript
+order: 5000

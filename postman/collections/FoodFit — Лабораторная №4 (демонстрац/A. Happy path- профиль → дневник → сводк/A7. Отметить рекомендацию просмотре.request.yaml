@@ -1,0 +1,20 @@
+$kind: http-request
+name: A7. Отметить рекомендацию просмотренной
+url: http://{{gateway}}/api/v1/recommendations/{{recommendationId}}
+method: PATCH
+headers:
+  Idempotency-Key: "{{$guid}}"
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "status": "viewed"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('статус 200', () => pm.response.to.have.status(200));
+      pm.test('статус обновлён', () => pm.expect(pm.response.json().status).to.eql('viewed'));
+    language: text/javascript
+order: 7000

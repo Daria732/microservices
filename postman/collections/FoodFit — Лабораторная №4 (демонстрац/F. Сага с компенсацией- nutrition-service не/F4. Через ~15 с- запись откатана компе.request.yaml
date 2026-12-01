@@ -1,0 +1,15 @@
+$kind: http-request
+name: "F4. Через ~15 с: запись откатана компенсацией → 404"
+description: "5 попыток × 3 с → DEAD-LETTER → событие MealEntryCreated.DeadLettered → diary-service: COMPENSATION: запись откатана."
+url: http://{{gateway}}/api/v1/diary/entries/{{sagaEntryId}}
+method: GET
+scripts:
+  - type: beforeRequest
+    code: "const end = Date.now() + 15000; while (Date.now() < end) {}  // пауза 15 с: ждём повторные доставки брокера"
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test('статус 404', () => pm.response.to.have.status(404));
+      pm.test('код', () => pm.expect(pm.response.json().code).to.eql('ENTRY_NOT_FOUND'));
+    language: text/javascript
+order: 4000

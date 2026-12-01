@@ -1,0 +1,15 @@
+$kind: http-request
+name: "F5. diary-service: журнал компенсаций"
+url: http://{{gateway}}/admin/diary/compensations
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: mock-jwt-admin
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('статус 200', () => pm.response.to.have.status(200));
+      pm.test('компенсация выполнена', () => pm.expect(pm.response.json().items.some(c => c.entryId === pm.collectionVariables.get('sagaEntryId'))).to.be.true);
+    language: text/javascript
+order: 5000

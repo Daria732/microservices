@@ -1,0 +1,24 @@
+$kind: http-request
+description: "В логах: diary-service → SYNC → food-service, food-service отвечает 404, diary переводит в PRODUCT_NOT_FOUND."
+url: http://{{gateway}}/api/v1/diary/entries
+method: POST
+headers:
+  Idempotency-Key: "{{$guid}}"
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "productId": "no-such-product",
+      "mealType": "breakfast",
+      "quantity": 100,
+      "unit": "g",
+      "date": "{{date}}"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('статус 404', () => pm.response.to.have.status(404));
+      pm.test('код', () => pm.expect(pm.response.json().code).to.eql('PRODUCT_NOT_FOUND'));
+    language: text/javascript
+order: 2000

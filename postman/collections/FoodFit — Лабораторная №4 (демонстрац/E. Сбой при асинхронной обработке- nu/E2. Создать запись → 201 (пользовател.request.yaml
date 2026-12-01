@@ -1,0 +1,23 @@
+$kind: http-request
+name: E2. Создать запись → 201 (пользователь не ждёт nutrition)
+description: "Логи брокера: DELIVER → nutrition-service, NACK ✗ ... перемещаю в Retry Queue, повтор через 3000 мс."
+url: http://{{gateway}}/api/v1/diary/entries
+method: POST
+headers:
+  Idempotency-Key: "{{$guid}}"
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "productId": "{{productId}}",
+      "mealType": "breakfast",
+      "quantity": 100,
+      "unit": "g",
+      "date": "{{date}}"
+    }
+scripts:
+  - type: afterResponse
+    code: pm.test('статус 201', () => pm.response.to.have.status(201));
+    language: text/javascript
+order: 2000

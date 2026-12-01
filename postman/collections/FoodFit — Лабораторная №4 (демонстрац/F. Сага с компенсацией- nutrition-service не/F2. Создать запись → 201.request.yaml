@@ -1,0 +1,23 @@
+$kind: http-request
+url: http://{{gateway}}/api/v1/diary/entries
+method: POST
+headers:
+  Idempotency-Key: "{{$guid}}"
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "productId": "{{productId}}",
+      "mealType": "breakfast",
+      "quantity": 100,
+      "unit": "g",
+      "date": "{{date}}"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('статус 201', () => pm.response.to.have.status(201));
+      pm.collectionVariables.set('sagaEntryId', pm.response.json().entryId);
+    language: text/javascript
+order: 2000
